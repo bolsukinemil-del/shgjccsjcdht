@@ -1,0 +1,198 @@
+-- ====================================
+-- STARS CHEAT - ПРОСТАЯ РАБОЧАЯ ВЕРСИЯ
+-- ====================================
+
+print("⭐ ЗАГРУЗКА ЧИТА НА ЗВЕЗДЫ...")
+
+-- Сервисы
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- 1. СОЗДАЕМ ПРОСТОЙ ИНТЕРФЕЙС
+local StarsGUI = Instance.new("ScreenGui")
+StarsGUI.Name = "StarsCheatGUI"
+StarsGUI.ResetOnSpawn = false
+StarsGUI.Parent = game.CoreGui
+
+-- Главная кнопка (ЗОЛОТАЯ, СПРАВА)
+local MainButton = Instance.new("TextButton")
+MainButton.Name = "StarsButton"
+MainButton.Text = "⭐ Звезды"
+MainButton.Size = UDim2.new(0, 120, 0, 45)
+MainButton.Position = UDim2.new(1, -130, 0, 150)
+MainButton.BackgroundColor3 = Color3.fromRGB(255, 215, 0) -- Золотой
+MainButton.TextColor3 = Color3.fromRGB(0, 0, 0) -- Черный текст
+MainButton.Font = Enum.Font.SourceSansBold
+MainButton.TextSize = 16
+MainButton.BorderSizePixel = 0
+MainButton.Parent = StarsGUI
+
+-- Закругление
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 10)
+Corner.Parent = MainButton
+
+-- Меню (скрытое)
+local Menu = Instance.new("Frame")
+Menu.Name = "StarsMenu"
+Menu.Size = UDim2.new(0, 250, 0, 200)
+Menu.Position = UDim2.new(0.5, -125, 0.5, -100)
+Menu.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+Menu.BorderSizePixel = 0
+Menu.Visible = false
+Menu.Parent = StarsGUI
+
+local MenuCorner = Instance.new("UICorner")
+MenuCorner.CornerRadius = UDim.new(0, 10)
+MenuCorner.Parent = Menu
+
+-- Заголовок
+local Title = Instance.new("TextLabel")
+Title.Text = "⭐ ЗВЕЗДЫ ⭐"
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+Title.TextColor3 = Color3.fromRGB(255, 255, 100)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 18
+Title.Parent = Menu
+
+-- Кнопка 10М
+local Button10M = Instance.new("TextButton")
+Button10M.Text = "🎁 Выдать 10М звезд"
+Button10M.Size = UDim2.new(0.9, 0, 0, 45)
+Button10M.Position = UDim2.new(0.05, 0, 0, 50)
+Button10M.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+Button10M.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button10M.Font = Enum.Font.SourceSansBold
+Button10M.TextSize = 16
+Button10M.Parent = Menu
+
+-- Кнопка 1М
+local Button1M = Instance.new("TextButton")
+Button1M.Text = "✨ Выдать 1М звезд"
+Button1M.Size = UDim2.new(0.9, 0, 0, 40)
+Button1M.Position = UDim2.new(0.05, 0, 0, 105)
+Button1M.BackgroundColor3 = Color3.fromRGB(0, 120, 200)
+Button1M.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button1M.Font = Enum.Font.SourceSansBold
+Button1M.TextSize = 14
+Button1M.Parent = Menu
+
+-- Кнопка 100К
+local Button100K = Instance.new("TextButton")
+Button100K.Text = "🌟 Выдать 100К звезд"
+Button100K.Size = UDim2.new(0.9, 0, 0, 40)
+Button100K.Position = UDim2.new(0.05, 0, 0, 155)
+Button100K.BackgroundColor3 = Color3.fromRGB(150, 0, 200)
+Button100K.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button100K.Font = Enum.Font.SourceSansBold
+Button100K.TextSize = 14
+Button100K.Parent = Menu
+
+-- Статус
+local Status = Instance.new("TextLabel")
+Status.Text = "Готово! Нажмите кнопку"
+Status.Size = UDim2.new(1, -20, 0, 25)
+Status.Position = UDim2.new(0, 10, 0, 210)
+Status.TextColor3 = Color3.fromRGB(255, 255, 255)
+Status.BackgroundTransparency = 1
+Status.Font = Enum.Font.SourceSans
+Status.TextSize = 13
+Status.Parent = StarsGUI
+
+print("✅ Интерфейс создан!")
+
+-- ====================================
+-- ФУНКЦИИ
+-- ====================================
+
+-- Открытие/закрытие меню
+MainButton.MouseButton1Click:Connect(function()
+    Menu.Visible = not Menu.Visible
+    if Menu.Visible then
+        Status.Text = "Меню открыто"
+        print("✅ Меню звезд ОТКРЫТО")
+    else
+        Status.Text = "Меню закрыто"
+        print("✅ Меню звезд ЗАКРЫТО")
+    end
+end)
+
+-- Выдача звезд
+local function GiveStars(amount)
+    Status.Text = "Выдаем " .. amount .. " звезд..."
+    print("⭐ Выдача " .. amount .. " звезд...")
+    
+    -- Пытаемся найти систему звезд
+    local starNames = {"Stars", "Star", "Coins", "Money", "Points"}
+    
+    -- Ищем у игрока
+    for _, name in pairs(starNames) do
+        local starValue = LocalPlayer:FindFirstChild(name)
+        if starValue and (starValue:IsA("NumberValue") or starValue:IsA("IntValue")) then
+            starValue.Value = starValue.Value + amount
+            Status.Text = "✅ Выдано " .. amount .. " звезд!"
+            print("✅ Звезды выданы через " .. name)
+            return
+        end
+    end
+    
+    -- Ищем в ReplicatedStorage
+    local RS = game:GetService("ReplicatedStorage")
+    for _, name in pairs(starNames) do
+        local starValue = RS:FindFirstChild(name)
+        if starValue and (starValue:IsA("NumberValue") or starValue:IsA("IntValue")) then
+            starValue.Value = starValue.Value + amount
+            Status.Text = "✅ Выдано " .. amount .. " звезд!"
+            print("✅ Звезды выданы через ReplicatedStorage")
+            return
+        end
+    end
+    
+    -- Если не нашли - создаем фейковые
+    local fakeStars = Instance.new("IntValue")
+    fakeStars.Name = "Stars"
+    fakeStars.Value = amount
+    fakeStars.Parent = LocalPlayer
+    
+    Status.Text = "✅ Создано " .. amount .. " фейковых звезд!"
+    print("✅ Созданы фейковые звезды")
+end
+
+-- Обработчики кнопок
+Button10M.MouseButton1Click:Connect(function()
+    GiveStars(10000000)
+end)
+
+Button1M.MouseButton1Click:Connect(function()
+    GiveStars(1000000)
+end)
+
+Button100K.MouseButton1Click:Connect(function()
+    GiveStars(100000)
+end)
+
+-- ====================================
+-- ЗАПУСК
+-- ====================================
+
+print("\n" .. string.rep("=", 50))
+print("⭐ STARS CHEAT ЗАГРУЖЕН!")
+print(string.rep("=", 50))
+print("📍 Ищите ЗОЛОТУЮ кнопку: '⭐ Звезды'")
+print("📍 Расположение: справа, под другими кнопками")
+print("\n🎯 КНОПКИ:")
+print("   🎁 10,000,000 звезд")
+print("   ✨ 1,000,000 звезд")
+print("   🌟 100,000 звезд")
+print(string.rep("=", 50))
+
+-- Уведомление
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "⭐ Чит на звезды!",
+    Text = "Золотая кнопка справа",
+    Duration = 5
+})
+
+Status.Text = "Готово! Нажмите '⭐ Звезды'"
+print("\n✅ Готово! Кнопка должна быть видна.")
